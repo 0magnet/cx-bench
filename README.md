@@ -66,7 +66,18 @@ into its closed form. These rounds add a zero the compiler cannot see as a const
 zero)`, and `sum += i + zero` in count. It is a volatile in C, an atomic
 load in Go, a volatile load in TinyGo and a plain variable in the
 interpreters, which precompute nothing. CX reads it as the second argument,
-see below. The report marks a form that is under a tenth of
+see below.
+
+In count every form reads the zero once per round into a local and adds it
+in the inner loop, so every form does the same work: one read and a million
+adds per round. Until 2026-12 C, Go and TinyGo read the volatile or atomic
+zero in every inner iteration while CX native read it once, so CX did less
+work. A hoisted read alone would let clang turn the C loop into its closed
+form, because a signed overflow is undefined in C. The C add therefore wraps
+at 32 bits, as the int32 add does in Go and CX, and no compiler can fold the
+loop. Each compiler may still vectorize it.
+
+The report marks a form that is under a tenth of
 C on a benchmark as precomputed (the compiler worked out the result at build
 time and removed the loop) and leaves it out of the best of table.
 

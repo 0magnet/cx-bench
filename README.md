@@ -70,9 +70,9 @@ see below.
 
 In count every form reads the zero once per round into a local and adds it
 in the inner loop, so every form does the same work: one read and a million
-adds per round. Until 2026-12 C, Go and TinyGo read the volatile or atomic
-zero in every inner iteration while CX native read it once, so CX did less
-work. A hoisted read alone would let clang turn the C loop into its closed
+adds per round. Before results/2026-12-08 C, Go and TinyGo read the
+volatile or atomic zero in every inner iteration while CX native read it
+once, so CX did less work. A hoisted read alone would let clang turn the C loop into its closed
 form, because a signed overflow is undefined in C. The C add therefore wraps
 at 32 bits, as the int32 add does in Go and CX, and no compiler can fold the
 loop. Each compiler may still vectorize it.
@@ -240,12 +240,13 @@ forms with the size and the zero read from the command line is in
 [results/2026-11-27-cx-count](results/2026-11-27-cx-count/results.md), with
 its [notes.md](results/2026-11-27-cx-count/notes.md).
 
-The latest results, 2026-11-28, are skycoin-cx 5a06258e on an Intel Core
-i7-3770S with clang 23.1.4, Go 1.27.3, TinyGo 0.45.0-dev (LLVM 23.1.5) and
-node 26.12.1: native in [results/2026-11-28](results/2026-11-28/results.md)
-and wasm in [results/2026-11-28-wasm](results/2026-11-28-wasm/results.md),
-each with a notes.md. They ran at a shorter target time than 2026-11-27,
-and cx-vm and cx-image are about two times slower since skycoin-cx #614.
+The latest results, 2026-12-08, are all 16 forms in one run at
+skycoin-cx 20ddcb8a on an idle Intel Core i7-3770K with clang 23.1.3, Go
+1.27.4, TinyGo 0.45.0 (LLVM 22.1.4) and node 26.12.1, in
+[results/2026-12-08](results/2026-12-08/results.md). Its
+[notes.md](results/2026-12-08/notes.md) has every form against every
+benchmark in one table. The text this paragraph replaced is in
+[docs/benchmarks-archive](docs/benchmarks-archive/readme-latest-results.md).
 
 ## CI
 
